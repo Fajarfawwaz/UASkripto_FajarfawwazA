@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kontrakan Aman — Simpan & Cek Bukti Bayar</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 50%, #ecfeff 100%);
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #059669 100%);
+      color: #fff;
+      padding: 28px 20px 36px;
+      text-align: center;
+      box-shadow: 0 8px 24px -8px rgba(79, 70, 229, 0.35);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 6px auto 0;
+      max-width: 600px;
+      font-size: 0.94rem;
+      opacity: 0.95;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: -20px auto 48px;
+      padding: 0 16px;
+    }
+
+    /* Kartu ringkasan status */
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      background: #eef2ff;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+
+    /* Navigasi Tab */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 180px;
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { background: #f8fafc; color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .panel { display: none; animation: fadeIn 0.25s ease; }
+    .panel.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      margin: 12px 0 5px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      font-family: inherit;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    /* Area drag & drop foto */
+    .drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 6px;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .drop-zone input { display: none; }
+    .drop-zone .dz-title { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+    .drop-zone .dz-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    button.btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.btn:active { transform: scale(0.98); }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+    button.btn-primary:hover { background: var(--primary-hover); }
+
+    button.btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    button.btn-secondary:hover { background: #cbd5e1; }
+
+    button.btn-success {
+      background: var(--emerald);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+    button.btn-success:hover { background: #047857; }
+
+    .preview-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .preview-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .preview-box span {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      word-break: break-all;
+      white-space: pre-wrap;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--emerald-bg); color: #065f46; }
+    .pill-warn { background: var(--amber-bg); color: #92400e; }
+    .pill-err { background: var(--red-bg); color: #991b1b; }
+
+    /* Tabel & bar progres metrik */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .metric-name { font-size: 0.85rem; font-weight: 700; color: #334155; }
+    .metric-val { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
+    .metric-desc { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+
+    .bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4f46e5, #059669);
+      transition: width 0.5s ease;
+    }
+
+    /* Notifikasi toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    details {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-badge">🏠 Usaha Kontrakan Keluarga • Aman & Praktis</div>
+    <h1>Kontrakan Aman</h1>
+    <p>Catat pembayaran penyewa, kunci datanya dengan kata sandi, lalu sembunyikan di dalam foto bukti bayar agar tidak mudah diubah orang lain.</p>
+  </header>
+
+  <main>
+    <!-- Ringkasan Status -->
+    <div class="summary-row">
+      <div class="stat-card">
+        <div class="stat-icon">🔒</div>
+        <div>
+          <div class="stat-label">Kunci Pengaman</div>
+          <div class="stat-value">AES-256 &amp; SHA-256</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🖼️</div>
+        <div>
+          <div class="stat-label">Penyimpanan di Foto</div>
+          <div class="stat-value" id="statCover">Siap (Foto Contoh)</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div>
+          <div class="stat-label">Status Terakhir</div>
+          <div class="stat-value" id="statStatus">Belum Dikunci</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigasi -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="embedTab">1. Kunci &amp; Simpan ke Foto</button>
+      <button class="tab-btn" data-tab="extractTab">2. Buka Pesan dari Foto</button>
+      <button class="tab-btn" data-tab="metricsTab">3. Cek Kualitas &amp; Keamanan</button>
+    </div>
+
+    <!-- TAB 1: KUNCI & SIMPAN -->
+    <section id="embedTab" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>📝 Isi Data Pembayaran</h2>
+          <p class="card-desc">Masukkan info sewa bulan ini yang ingin kamu amankan di dalam foto.</p>
+
+          <label for="unitInput">Nomor Kamar / Unit</label>
+          <input id="unitInput" type="text" value="Kamar A-03" placeholder="Contoh: Kamar A-03" />
+
+          <label for="tenantInput">Nama Penyewa</label>
+          <input id="tenantInput" type="text" value="Budi Santoso" placeholder="Contoh: Budi Santoso" />
+
+          <label for="periodInput">Bulan &amp; Jumlah Bayar</label>
+          <input id="periodInput" type="text" value="Januari 2027 - Rp1.250.000 (LUNAS)" />
+
+          <label for="noteInput">Catatan Khusus / Kode Gerbang</label>
+          <textarea id="noteInput">Kode gerbang: KTR-8841; sudah bayar lunas via transfer.</textarea>
+
+          <label for="passInput">Kata Sandi Rahasia</label>
+          <input id="passInput" type="password" value="KontrakanAman#2026" placeholder="Buat kata sandi yang mudah diingat" />
+
+          <label>Pilih Foto (Bukti Transfer atau Foto Kamar)</label>
+          <label class="drop-zone" id="coverDrop">
+            <input id="coverFile" type="file" accept="image/*" />
+            <div class="dz-title">📁 Klik di sini atau tarik foto ke area ini</div>
+            <div class="dz-sub">Format JPG atau PNG — atau pakai foto contoh di bawah</div>
+          </label>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" id="genSampleBtn">🏠 Pakai Foto Contoh</button>
+            <button class="btn btn-primary" id="encryptEmbedBtn">🔒 Kunci &amp; Masukkan ke Foto</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🖼️ Hasil Foto yang Sudah Dikunci</h2>
+          <p class="card-desc">Foto kanan sudah berisi data rahasia, tapi tampilannya tetap sama seperti foto asli di kiri.</p>
+
+          <div class="preview-pair">
+            <div class="preview-box">
+              <span>Foto Asli (Sebelum)</span>
+              <canvas id="coverCanvas" width="320" height="200"></canvas>
+            </div>
+            <div class="preview-box">
+              <span>Foto Berisi Pesan (Sesudah)</span>
+              <canvas id="stegoCanvas" width="320" height="200"></canvas>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-success" id="downloadStegoBtn">⬇️ Simpan Foto (PNG)</button>
+          </div>
+
+          <details>
+            <summary>Lihat kode pengaman (Hash SHA-256 &amp; teks terkunci AES-256)</summary>
+            <label>Sidik Jari Data (SHA-256)</label>
+            <div id="shaOutput" class="mono">-</div>
+            <label>Data Terkunci (Ciphertext AES-256)</label>
+            <div id="cipherOutput" class="mono">-</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BUKA PESAN -->
+    <section id="extractTab" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>🔍 Pilih Foto yang Mau Dibuka</h2>
+          <p class="card-desc">Foto yang baru kamu kunci otomatis dimuat di sini. Kamu juga bisa pilih file PNG lain dari laptop.</p>
+
+          <label class="drop-zone" id="extractDrop">
+            <input id="extractFile" type="file" accept="image/*" />
+            <div class="dz-title">📁 Pilih foto PNG yang berisi pesan rahasia</div>
+            <div class="dz-sub">Tarik file ke sini atau klik untuk memilih</div>
+          </label>
+
+          <label for="extractPass">Masukkan Kata Sandi Rahasia</label>
+          <input id="extractPass" type="password" value="KontrakanAman#2026" />
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="extractDecryptBtn">🔓 Buka Pesan &amp; Cek Keaslian</button>
+          </div>
+
+          <div style="margin-top: 12px;">
+            <canvas id="extractCanvas" width="320" height="200"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📄 Isi Data yang Berhasil Dibuka</h2>
+          <p class="card-desc">Pastikan statusnya asli agar kamu yakin data tidak berubah atau diedit orang lain.</p>
+
+          <div id="integrityBadge" style="margin-bottom: 10px;">
+            <span class="status-pill pill-warn">Menunggu dibuka</span>
+          </div>
+
+          <label>Data Pembayaran</label>
+          <div id="decryptedResult" class="mono" style="max-height: 180px;">Belum ada data dibuka.</div>
+
+          <details>
+            <summary>Lihat detail teknis (Payload &amp; Hash)</summary>
+            <label>Teks Terkunci dari Foto</label>
+            <div id="extractedPayload" class="mono">-</div>
+            <label>Catatan Verifikasi SHA-256</label>
+            <div id="integrityStatus" class="mono">-</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CEK KUALITAS & KEAMANAN -->
+    <section id="metricsTab" class="panel">
+      <div class="card">
+        <h2>📊 Cek Kualitas Foto &amp; Keamanan Data</h2>
+        <p class="card-desc">Hasil ini bisa langsung kamu catat atau tangkap layar untuk dilampirkan di laporan dan poster UAS (MSE, PSNR, Entropi, Avalanche Effect, BER, dan CER).</p>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="runMetricsBtn">▶️ Hitung Semua Hasil Uji</button>
+        </div>
+
+        <div id="metricGrid" class="metric-grid">
+          <div class="metric-card" style="grid-column: 1 / -1; text-align: center; color: var(--muted);">
+            Klik <strong>"Hitung Semua Hasil Uji"</strong> setelah mengunci data di Tab 1.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    // Notifikasi toast singkat
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // Navigasi Tab
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    const state = {
+      coverData: null,
+      stegoData: null,
+      width: 320,
+      height: 200,
+      lastPlaintext: '',
+      lastCipherB64: '',
+      lastShaHex: '',
+      lastPass: ''
+    };
+
+    const coverCanvas = document.getElementById('coverCanvas');
+    const coverCtx = coverCanvas.getContext('2d', { willReadFrequently: true });
+    const stegoCanvas = document.getElementById('stegoCanvas');
+    const stegoCtx = stegoCanvas.getContext('2d', { willReadFrequently: true });
+    const extractCanvas = document.getElementById('extractCanvas');
+    const extractCtx = extractCanvas.getContext('2d', { willReadFrequently: true });
+
+    // Buat foto contoh rumah kontrakan
+    function generateSampleImage() {
+      const w = 320, h = 200;
+      coverCanvas.width = stegoCanvas.width = extractCanvas.width = w;
+      coverCanvas.height = stegoCanvas.height = extractCanvas.height = h;
+
+      const grad = coverCtx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#0ea5e9');
+      grad.addColorStop(1, '#34d399');
+      coverCtx.fillStyle = grad;
+      coverCtx.fillRect(0, 0, w, h);
+
+      // Tanah / halaman
+      coverCtx.fillStyle = '#065f46';
+      coverCtx.fillRect(0, 155, w, 45);
+
+      // Bangunan kontrakan
+      coverCtx.fillStyle = '#f8fafc';
+      coverCtx.fillRect(58, 72, 204, 88);
+
+      // Atap
+      coverCtx.fillStyle = '#dc2626';
+      coverCtx.beginPath();
+      coverCtx.moveTo(46, 72);
+      coverCtx.lineTo(160, 24);
+      coverCtx.lineTo(274, 72);
+      coverCtx.closePath();
+      coverCtx.fill();
+
+      // Pintu & jendela
+      coverCtx.fillStyle = '#334155';
+      coverCtx.fillRect(88, 98, 36, 62);
+      coverCtx.fillStyle = '#facc15';
+      coverCtx.beginPath();
+      coverCtx.arc(118, 130, 3, 0, Math.PI * 2);
+      coverCtx.fill();
+
+      coverCtx.fillStyle = '#bae6fd';
+      coverCtx.fillRect(148, 98, 42, 34);
+      coverCtx.fillRect(202, 98, 42, 34);
+
+      const img = coverCtx.getImageData(0, 0, w, h);
+      state.width = w;
+      state.height = h;
+      state.coverData = new Uint8ClampedArray(img.data);
+      state.stegoData = new Uint8ClampedArray(img.data);
+
+      stegoCtx.putImageData(img, 0, 0);
+      extractCtx.putImageData(img, 0, 0);
+      document.getElementById('statCover').textContent = 'Foto Contoh (320×200)';
+    }
+
+    document.getElementById('genSampleBtn').addEventListener('click', () => {
+      generateSampleImage();
+      showToast('Foto contoh kontrakan siap dipakai!');
+    });
+
+    function loadImageToCanvas(file, isCover) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const maxW = 480;
+          const scale = image.width > maxW ? maxW / image.width : 1;
+          const w = Math.max(64, Math.round(image.width * scale));
+          const h = Math.max(64, Math.round(image.height * scale));
+          if (isCover) {
+            coverCanvas.width = stegoCanvas.width = w;
+            coverCanvas.height = stegoCanvas.height = h;
+            coverCtx.drawImage(image, 0, 0, w, h);
+            const img = coverCtx.getImageData(0, 0, w, h);
+            stegoCtx.putImageData(img, 0, 0);
+            state.width = w;
+            state.height = h;
+            state.coverData = new Uint8ClampedArray(img.data);
+            state.stegoData = new Uint8ClampedArray(img.data);
+            document.getElementById('statCover').textContent = `Foto Asli (${w}×${h})`;
+            showToast('Foto berhasil dimuat!');
+          } else {
+            extractCanvas.width = w;
+            extractCanvas.height = h;
+            extractCtx.drawImage(image, 0, 0, w, h);
+            showToast('Foto siap untuk dibuka.');
+          }
+        };
+        image.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Drag & drop helper
+    function setupDropZone(zoneId, inputId, isCover) {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+      input.addEventListener('change', e => {
+        if (e.target.files[0]) loadImageToCanvas(e.target.files[0], isCover);
+      });
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('dragover');
+      });
+      zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) loadImageToCanvas(e.dataTransfer.files[0], isCover);
+      });
+    }
+
+    setupDropZone('coverDrop', 'coverFile', true);
+    setupDropZone('extractDrop', 'extractFile', false);
+
+    // Kriptografi: SHA-256 & AES-GCM 256-bit
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', enc.encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function deriveAesKey(passphrase, saltBytes) {
+      const baseKey = await crypto.subtle.importKey(
+        'raw', enc.encode(passphrase), 'PBKDF2', false, ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function bytesToB64(bytes) {
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    async function encryptPayload(plainText, passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(passphrase, salt);
+      const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plainText));
+      const ctBytes = new Uint8Array(ctBuf);
+      const packed = new Uint8Array(salt.length + iv.length + ctBytes.length);
+      packed.set(salt, 0);
+      packed.set(iv, 16);
+      packed.set(ctBytes, 28);
+      return bytesToB64(packed);
+    }
+
+    async function decryptPayload(b64Text, passphrase) {
+      const packed = b64ToBytes(b64Text.trim());
+      if (packed.length < 29) throw new Error('Isi pesan di foto terlalu pendek atau rusak.');
+      const salt = packed.slice(0, 16);
+      const iv = packed.slice(16, 28);
+      const ctBytes = packed.slice(28);
+      const key = await deriveAesKey(passphrase, salt);
+      const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ctBytes);
+      return dec.decode(ptBuf);
+    }
+
+    // Steganografi LSB pada kanal warna RGB
+    function embedLSB(rgba, payloadStr) {
+      const payloadBytes = enc.encode(payloadStr);
+      const totalBits = 32 + payloadBytes.length * 8;
+      const maxBits = Math.floor(rgba.length / 4) * 3;
+      if (totalBits > maxBits) {
+        throw new Error(`Teks terlalu panjang untuk ukuran foto ini (${totalBits} bit > ${maxBits} bit).`);
+      }
+
+      const bits = [];
+      const len = payloadBytes.length;
+      for (let i = 31; i >= 0; i--) bits.push((len >>> i) & 1);
+      for (let i = 0; i < payloadBytes.length; i++) {
+        for (let b = 7; b >= 0; b--) bits.push((payloadBytes[i] >>> b) & 1);
+      }
+
+      const out = new Uint8ClampedArray(rgba);
+      let bitIdx = 0;
+      for (let p = 0; p < out.length && bitIdx < bits.length; p += 4) {
+        for (let ch = 0; ch < 3 && bitIdx < bits.length; ch++) {
+          out[p + ch] = (out[p + ch] & 0xfe) | bits[bitIdx++];
+        }
+      }
+      return out;
+    }
+
+    function extractLSB(rgba) {
+      const bits = [];
+      for (let p = 0; p < rgba.length && bits.length < 32; p += 4) {
+        for (let ch = 0; ch < 3 && bits.length < 32; ch++) {
+          bits.push(rgba[p + ch] & 1);
+        }
+      }
+      let len = 0;
+      for (let i = 0; i < 32; i++) len = (len << 1) | bits[i];
+      const maxBytes = Math.floor((Math.floor(rgba.length / 4) * 3 - 32) / 8);
+      if (len <= 0 || len > maxBytes) {
+        throw new Error('Tidak ada pesan rahasia yang ditemukan di dalam foto ini.');
+      }
+
+      const neededBits = 32 + len * 8;
+      const allBits = [];
+      for (let p = 0; p < rgba.length && allBits.length < neededBits; p += 4) {
+        for (let ch = 0; ch < 3 && allBits.length < neededBits; ch++) {
+          allBits.push(rgba[p + ch] & 1);
+        }
+      }
+
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        let val = 0;
+        for (let b = 0; b < 8; b++) {
+          val = (val << 1) | allBits[32 + i * 8 + b];
+        }
+        bytes[i] = val;
+      }
+      return dec.decode(bytes);
+    }
+
+    document.getElementById('encryptEmbedBtn').addEventListener('click', async () => {
+      try {
+        if (!state.coverData) generateSampleImage();
+        const pass = document.getElementById('passInput').value;
+        if (!pass) {
+          showToast('Isi kata sandi terlebih dahulu.');
+          return;
+        }
+
+        const record = {
+          kamar: document.getElementById('unitInput').value.trim(),
+          penyewa: document.getElementById('tenantInput').value.trim(),
+          pembayaran: document.getElementById('periodInput').value.trim(),
+          catatan: document.getElementById('noteInput').value.trim()
+        };
+
+        const plainJson = JSON.stringify(record);
+        const hashHex = await sha256Hex(plainJson);
+        const packageObj = JSON.stringify({ data: record, sha256: hashHex });
+        const cipherB64 = await encryptPayload(packageObj, pass);
+
+        const stegoPixels = embedLSB(state.coverData, cipherB64);
+        state.stegoData = stegoPixels;
+        state.lastPlaintext = plainJson;
+        state.lastCipherB64 = cipherB64;
+        state.lastShaHex = hashHex;
+        state.lastPass = pass;
+
+        const imgData = new ImageData(new Uint8ClampedArray(stegoPixels), state.width, state.height);
+        stegoCanvas.width = state.width;
+        stegoCanvas.height = state.height;
+        stegoCtx.putImageData(imgData, 0, 0);
+
+        extractCanvas.width = state.width;
+        extractCanvas.height = state.height;
+        extractCtx.putImageData(imgData, 0, 0);
+        document.getElementById('extractPass').value = pass;
+
+        document.getElementById('shaOutput').textContent = hashHex;
+        document.getElementById('cipherOutput').textContent = cipherB64;
+        document.getElementById('statStatus').textContent = 'Berhasil Dikunci ✓';
+        showToast('Berhasil! Data sudah dikunci & masuk ke foto.');
+      } catch (err) {
+        showToast('Gagal: ' + err.message);
+      }
+    });
+
+    document.getElementById('downloadStegoBtn').addEventListener('click', () => {
+      if (!state.stegoData) return showToast('Kunci data dulu sebelum mengunduh.');
+      const link = document.createElement('a');
+      link.download = 'foto_kontrakan_aman.png';
+      link.href = stegoCanvas.toDataURL('image/png');
+      link.click();
+      showToast('Foto PNG berhasil diunduh!');
+    });
+
+    document.getElementById('extractDecryptBtn').addEventListener('click', async () => {
+      const badgeEl = document.getElementById('integrityBadge');
+      try {
+        const pass = document.getElementById('extractPass').value;
+        if (!pass) return showToast('Masukkan kata sandi dulu.');
+
+        const px = extractCtx.getImageData(0, 0, extractCanvas.width, extractCanvas.height).data;
+        const extractedCipher = extractLSB(px);
+        document.getElementById('extractedPayload').textContent = extractedCipher;
+
+        const decryptedStr = await decryptPayload(extractedCipher, pass);
+        const parsed = JSON.parse(decryptedStr);
+        const recomputedHash = await sha256Hex(JSON.stringify(parsed.data));
+
+        document.getElementById('decryptedResult').textContent = JSON.stringify(parsed.data, null, 2);
+        if (recomputedHash === parsed.sha256) {
+          badgeEl.innerHTML = `<span class="status-pill pill-ok">✅ Data Asli &amp; Utuh (Cocok)</span>`;
+          document.getElementById('integrityStatus').textContent = `VALID (SHA-256 cocok)\n${recomputedHash}`;
+          showToast('Pesan berhasil dibuka & data asli!');
+        } else {
+          badgeEl.innerHTML = `<span class="status-pill pill-err">⚠️ Data Berubah / Tidak Cocok</span>`;
+          document.getElementById('integrityStatus').textContent = `Hitung: ${recomputedHash}\nAsli: ${parsed.sha256}`;
+        }
+      } catch (err) {
+        badgeEl.innerHTML = `<span class="status-pill pill-err">❌ Gagal Membuka Pesan</span>`;
+        document.getElementById('integrityStatus').textContent = err.message;
+        document.getElementById('decryptedResult').textContent = 'Kata sandi salah atau foto tidak berisi pesan.';
+      }
+    });
+
+    // Perhitungan Metrik Pengujian
+    function calcEntropyBytes(bytes) {
+      const freq = new Array(256).fill(0);
+      for (let i = 0; i < bytes.length; i++) freq[bytes[i]]++;
+      let ent = 0;
+      const n = bytes.length || 1;
+      for (let i = 0; i < 256; i++) {
+        if (freq[i] > 0) {
+          const p = freq[i] / n;
+          ent -= p * Math.log2(p);
+        }
+      }
+      return ent;
+    }
+
+    function bitDiffCount(a, b) {
+      const len = Math.min(a.length, b.length);
+      let diff = Math.abs(a.length - b.length) * 8;
+      for (let i = 0; i < len; i++) {
+        let xor = a[i] ^ b[i];
+        while (xor > 0) {
+          diff += xor & 1;
+          xor >>>= 1;
+        }
+      }
+      const totalBits = Math.max(a.length, b.length) * 8 || 1;
+      return { diff, totalBits, pct: (diff / totalBits) * 100 };
+    }
+
+    function calcCER(orig, rec) {
+      if (!orig.length) return 0;
+      const maxLen = Math.max(orig.length, rec.length);
+      let err = Math.abs(orig.length - rec.length);
+      for (let i = 0; i < Math.min(orig.length, rec.length); i++) {
+        if (orig[i] !== rec[i]) err++;
+      }
+      return (err / maxLen) * 100;
+    }
+
+    document.getElementById('runMetricsBtn').addEventListener('click', async () => {
+      if (!state.coverData || !state.stegoData || !state.lastCipherB64) {
+        return showToast('Kunci data dulu di Tab 1 sebelum mengecek hasil.');
+      }
+
+      let sqSum = 0, count = 0;
+      for (let i = 0; i < state.coverData.length; i += 4) {
+        for (let ch = 0; ch < 3; ch++) {
+          const d = state.coverData[i + ch] - state.stegoData[i + ch];
+          sqSum += d * d;
+          count++;
+        }
+      }
+      const mse = sqSum / (count || 1);
+      const psnr = mse === 0 ? Infinity : 10 * Math.log10((255 * 255) / mse);
+
+      const rgbCover = [], rgbStego = [];
+      for (let i = 0; i < state.coverData.length; i += 4) {
+        rgbCover.push(state.coverData[i], state.coverData[i + 1], state.coverData[i + 2]);
+        rgbStego.push(state.stegoData[i], state.stegoData[i + 1], state.stegoData[i + 2]);
+      }
+      const entCover = calcEntropyBytes(rgbCover);
+      const entStego = calcEntropyBytes(rgbStego);
+      const entPlain = calcEntropyBytes(enc.encode(state.lastPlaintext));
+      const entCipher = calcEntropyBytes(b64ToBytes(state.lastCipherB64));
+
+      const altPass = state.lastPass.slice(0, -1) + (state.lastPass.slice(-1) === 'x' ? 'y' : 'x');
+      const altCipherB64 = await encryptPayload(
+        JSON.stringify({ data: JSON.parse(state.lastPlaintext), sha256: state.lastShaHex }),
+        altPass
+      );
+      const av = bitDiffCount(b64ToBytes(state.lastCipherB64), b64ToBytes(altCipherB64));
+
+      const extracted = extractLSB(state.stegoData);
+      const ber = bitDiffCount(enc.encode(state.lastCipherB64), enc.encode(extracted));
+      const cer = calcCER(state.lastCipherB64, extracted);
+
+      const metrics = [
+        {
+          name: 'MSE (Selisih Piksel Foto)',
+          val: mse.toFixed(6),
+          pct: Math.min(100, Math.max(4, 100 - mse * 100)),
+          desc: 'Makin mendekati 0 berarti perubahan pada foto hampir tidak terlihat.'
+        },
+        {
+          name: 'PSNR (Kemiripan Foto)',
+          val: Number.isFinite(psnr) ? `${psnr.toFixed(2)} dB` : 'Sempurna',
+          pct: Number.isFinite(psnr) ? Math.min(100, (psnr / 80) * 100) : 100,
+          desc: 'Di atas 40 dB artinya foto hasil tetap sangat jernih dan mirip aslinya.'
+        },
+        {
+          name: 'Entropi Foto (Asli → Berisi Pesan)',
+          val: `${entCover.toFixed(4)} → ${entStego.toFixed(4)}`,
+          pct: (entStego / 8) * 100,
+          desc: 'Mengukur sebaran warna foto sebelum dan sesudah pesan dimasukkan.'
+        },
+        {
+          name: 'Entropi Teks (Asli → Terkunci)',
+          val: `${entPlain.toFixed(4)} → ${entCipher.toFixed(4)}`,
+          pct: (entCipher / 8) * 100,
+          desc: 'Makin tinggi (mendekati 8) artinya teks terkunci makin acak dan sulit ditebak.'
+        },
+        {
+          name: 'Avalanche Effect (Ubah 1 Huruf Sandi)',
+          val: `${av.pct.toFixed(2)}%`,
+          pct: av.pct,
+          desc: `Dari ${av.diff}/${av.totalBits} bit ikut berubah saat sandi diubah sedikit.`
+        },
+        {
+          name: 'BER & CER (Tingkat Salah Baca)',
+          val: `BER ${ber.pct.toFixed(2)}% • CER ${cer.toFixed(2)}%`,
+          pct: Math.max(5, 100 - ber.pct),
+          desc: 'Angka 0% artinya pesan di dalam foto terbaca ulang dengan sempurna.'
+        }
+      ];
+
+      document.getElementById('metricGrid').innerHTML = metrics.map(m => `
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-name">${m.name}</span>
+            <span class="metric-val">${m.val}</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${m.pct.toFixed(1)}%"></div></div>
+          <div class="metric-desc">${m.desc}</div>
+        </div>
+      `).join('');
+
+      showToast('Semua hasil pengujian berhasil dihitung!');
+    });
+
+    // Jalankan foto contoh saat halaman pertama kali dibuka
+    generateSampleImage();
+  </script>
+</body>
+</html>
